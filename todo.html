@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Minimal Todo App</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  }
+
+  body {
+    background: #6597e3;
+    display: flex;
+    justify-content: center;
+    padding: 100px 100px;
+  }
+
+  .app {
+    background: #e7ebed;
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 12px 12px rgba(172, 90, 90, 0.1);
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .input-group {
+    display: flex;
+    gap: 10px;
+  }
+
+  input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    outline: none;
+  }
+
+  button {
+    padding: 10px 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .add-btn {
+    background: #32c137;
+  }
+
+  ul {
+    list-style: none;
+    margin-top: 20px;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    background: none;
+    font-size: 18px;
+  }
+
+  @media (max-width: 480px) {
+    .app {
+      padding: 15px;
+    }
+
+    button {
+      font-size: 14px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <h1>Todo List 📝</h1>
+
+  <div class="input-group">
+    <input type="text" id="taskInput" placeholder="Add a new task..." />
+    <button class="add-btn" onclick="addTask()">➕</button>
+  </div>
+
+  <ul id="taskList"></ul>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+  function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }
+
+  function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+      const li = document.createElement("li");
+      if (task.completed) li.classList.add("completed");
+
+      li.innerHTML = `
+        <span onclick="toggleTask(${index})">${task.text}</span>
+        <div class="actions">
+          <button class="icon-btn" onclick="toggleTask(${index})">✔️</button>
+          <button class="icon-btn" onclick="deleteTask(${index})">🗑️</button>
+        </div>
+      `;
+
+      list.appendChild(li);
+    });
+  }
+
+  function addTask() {
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+    if (text === "") return;
+
+    tasks.push({ text, completed: false });
+    input.value = "";
+    saveTasks();
+    renderTasks();
+  }
+
+  function deleteTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    renderTasks();
+  }
+  
+  function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+    renderTasks();
+  }
+  renderTasks();
+</script>
+
+</body>
+</html>
